@@ -1,15 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>CSC Billing System</title>
+    <title>श्री ऑनलाइन - CSC Billing System</title>
 
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1565c0">
+    <meta name="theme-color" content="#1565c0">
 
-<link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -21,15 +23,30 @@
     <div class="bill-top">
 
         <div class="shop-name">
+
             <h1>श्री ऑनलाइन</h1>
-            <small>Common Services Centre (CSC)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;आपले सरकार सेवा केंद्र  </small></br>
+
+            <small>
+                Common Services Centre (CSC)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                आपले सरकार सेवा केंद्र
+            </small>
+
         </div>
 
         <div class="shop-info">
+
             <div><b>👤 Owner :</b> निलेश मराठे</div>
+
             <div><b>📞 Mobile :</b> 9637936150</div>
+
             <div><b>✉ Email :</b> marathen20@gmail.com</div>
-            <div><b>📍 Address :</b> युनियन बँक जवळ, सोसायटी मध्ये, केऱ्हाळे बु.</div>
+
+            <div>
+                <b>📍 Address :</b>
+                युनियन बँक जवळ, सोसायटी मध्ये, केऱ्हाळे बु.
+            </div>
+
         </div>
 
     </div>
@@ -44,29 +61,45 @@
         <div class="customer-grid">
 
             <div>
-                <label>Customer Name</label>
+
+                <label for="customerName">
+                    Customer Name
+                </label>
+
                 <input
                     type="text"
                     id="customerName"
-                    placeholder="Enter Customer Name">
+                    placeholder="Enter Customer Name"
+                    autocomplete="off">
+
             </div>
 
             <div>
-                <label>Mobile Number</label>
+
+                <label for="mobileNumber">
+                    Mobile Number
+                </label>
+
                 <input
                     type="tel"
-   	     id="mobileNumber"
-    	     placeholder="Enter 10 Digit Mobile Number"
-  	     maxlength="10"
-    	     inputmode="numeric"
-   	    autocomplete="off">
+                    id="mobileNumber"
+                    placeholder="Enter 10 Digit Mobile Number"
+                    maxlength="10"
+                    inputmode="numeric"
+                    autocomplete="off">
+
             </div>
 
             <div>
-                <label>Date</label>
+
+                <label for="billDate">
+                    Date
+                </label>
+
                 <input
                     type="date"
                     id="billDate">
+
             </div>
 
         </div>
@@ -74,18 +107,19 @@
     </div>
 
 
-    <!-- ================= SEARCH ================= -->
+    <!-- ================= SEARCH SERVICE ================= -->
 
     <div class="custom-service">
 
         <h2>Add Service</h2>
 
-        <!-- Search box is created from script.js -->
+        <!-- Original search and suggestion
+             functionality is controlled by script.js -->
 
     </div>
 
 
-    <!-- ================= BILL ================= -->
+    <!-- ================= CUSTOMER BILL ================= -->
 
     <div class="bill-box">
 
@@ -94,29 +128,34 @@
             <h2>Customer Bill</h2>
 
             <div class="bill-number">
+
                 Bill No :
                 <span id="billNumber">1001</span>
+
             </div>
 
         </div>
+
+
+        <!-- ================= BILL TABLE ================= -->
 
         <table>
 
             <thead>
 
-            <tr>
+                <tr>
 
-                <th>Service</th>
+                    <th>Service</th>
 
-                <th>Price</th>
+                    <th>Price</th>
 
-                <th>Qty</th>
+                    <th>Qty</th>
 
-                <th>Amount</th>
+                    <th>Amount</th>
 
-                <th>Action</th>
+                    <th class="action-col">Action</th>
 
-            </tr>
+                </tr>
 
             </thead>
 
@@ -127,7 +166,7 @@
         </table>
 
 
-        <!-- TOTAL -->
+        <!-- ================= GRAND TOTAL ================= -->
 
         <div class="total-box">
 
@@ -141,18 +180,22 @@
         </div>
 
 
-        <!-- THANK YOU -->
+        <!-- ================= THANK YOU ================= -->
 
         <div class="thank-you">
 
-            <h3>🙏 Thank You! Visit Again 🙏</h3>
+            <h3>
+                🙏 Thank You! Visit Again 🙏
+            </h3>
 
-            <p>CSC | Online Services | Digital Solutions</p>
+            <p>
+                CSC | Online Services | Digital Solutions
+            </p>
 
         </div>
 
 
-        <!-- SIGNATURE -->
+        <!-- ================= SIGNATURE ================= -->
 
         <div class="signature">
 
@@ -165,20 +208,24 @@
         </div>
 
 
-        <!-- PRINT LOGO -->
+        <!-- ================= PRINT LOGO ================= -->
 
         <div class="print-logo">
 
-            <img src="logo.png" alt="Shop Logo">
+            <img
+                src="logo.png"
+                alt="Shop Logo">
 
         </div>
 
 
-        <!-- BUTTON -->
+        <!-- ================= PRINT BUTTON ================= -->
 
         <div class="buttons">
 
-            <button onclick="window.print()">
+            <button
+                type="button"
+                onclick="window.print()">
 
                 🖨 Print Bill
 
@@ -190,7 +237,11 @@
 
 </div>
 
+
+<!-- ================= JAVASCRIPT ================= -->
+
 <script src="script.js"></script>
 
 </body>
+
 </html>
