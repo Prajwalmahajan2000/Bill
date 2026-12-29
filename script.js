@@ -1,3 +1,4 @@
+
 // =============================
 // CSC AUTO BILLING SYSTEM
 // =============================
@@ -90,8 +91,9 @@ const billItems = document.getElementById("billItems");
 const total = document.getElementById("total");
 const billNumber = document.getElementById("billNumber");
 
-// BILL NO
-let billNo = localStorage.getItem("billNo") || 1001;
+// ================= BILL NUMBER =================
+
+let billNo = Number(localStorage.getItem("billNo")) || 1001;
 billNumber.innerText = billNo;
 
 // ================= SEARCH BOX =================
@@ -110,187 +112,335 @@ document.querySelector(".custom-service").appendChild(box);
 let filteredServices = [];
 let selectedIndex = -1;
 
-// AUTO DATE
+// ================= AUTO DATE =================
+
+const today = new Date();
+
 document.getElementById("billDate").value =
-new Date().toISOString().split("T")[0];
+  today.getFullYear() + "-" +
+  String(today.getMonth() + 1).padStart(2, "0") + "-" +
+  String(today.getDate()).padStart(2, "0");
 
-// ================= SMART SEARCH (FIXED) =================
+// ================= SMART SEARCH =================
+
 function getScore(name, value) {
-    let score = 0;
+  let score = 0;
 
-    if (name.startsWith(value)) score += 100;
-    if (name.split(" ").some(w => w.startsWith(value))) score += 80;
-    if (name.includes(value)) score += 50;
-    if (value.includes("lami") && name.includes("lamination")) score += 30;
+  if (name.startsWith(value)) score += 100;
+  if (name.split(" ").some(w => w.startsWith(value))) score += 80;
+  if (name.includes(value)) score += 50;
+  if (value.includes("lami") && name.includes("lamination")) score += 30;
 
-    return score;
+  return score;
 }
 
-// RENDER
+// ================= RENDER SEARCH =================
+
 function render() {
-    box.innerHTML = "";
+  box.innerHTML = "";
 
-    filteredServices.forEach((s, i) => {
+  filteredServices.forEach((s, i) => {
+    const div = document.createElement("div");
+    div.className = "suggestion";
 
-        let div = document.createElement("div");
-        div.className = "suggestion";
+    if (i === selectedIndex) {
+      div.classList.add("active");
+    }
 
-        if (i === selectedIndex) {
-            div.classList.add("active");
-        }
+    div.innerText = `${s.name} - ₹${s.price}`;
 
-        div.innerText = `${s.name} - ₹${s.price}`;
+    div.onclick = () => {
+      addItem(s);
+      clearSearch();
+    };
 
-        div.onclick = () => {
-            addItem(s);
-            clearSearch();
-        };
-
-        box.appendChild(div);
-    });
+    box.appendChild(div);
+  });
 }
+
+// ================= CLEAR SEARCH =================
 
 function clearSearch() {
-    input.value = "";
+  input.value = "";
+  box.innerHTML = "";
+  filteredServices = [];
+  selectedIndex = -1;
+  input.focus();
+}
+
+// ================= SEARCH INPUT =================
+
+input.addEventListener("input", function () {
+  const value = this.value.toLowerCase().trim();
+
+  if (!value) {
     box.innerHTML = "";
     filteredServices = [];
     selectedIndex = -1;
-    input.focus();
-}
+    return;
+  }
 
-// INPUT (FIXED SEARCH)
-input.addEventListener("input", function () {
+  filteredServices = serviceDB
+    .map(s => ({
+      ...s,
+      score: Math.max(
+        getScore(s.name.toLowerCase(), value),
+        getScore((marathiNames[s.name] || "").toLowerCase(), value)
+      )
+    }))
+    .filter(s => s.score > 0)
+    .sort((a, b) => b.score - a.score);
 
-    let value = this.value.toLowerCase().trim();
-
-    if (!value) {
-        box.innerHTML = "";
-        filteredServices = [];
-        selectedIndex = -1;
-        return;
-    }
-
-    filteredServices = serviceDB
-        .map(s => ({
-            ...s,
-            score: getScore(s.name.toLowerCase(), value)
-        }))
-        .filter(s => s.score > 0)
-        .sort((a, b) => b.score - a.score);
-
-    selectedIndex = 0;
-    render();
+  selectedIndex = filteredServices.length ? 0 : -1;
+  render();
 });
 
-// KEYBOARD CONTROL
+// ================= KEYBOARD CONTROL =================
+
 input.addEventListener("keydown", function (e) {
+  if (filteredServices.length === 0) return;
 
-    if (filteredServices.length === 0) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    selectedIndex++;
 
-    if (e.key === "ArrowDown") {
-        e.preventDefault();
-        selectedIndex++;
-        if (selectedIndex >= filteredServices.length) selectedIndex = 0;
-        render();
+    if (selectedIndex >= filteredServices.length) {
+      selectedIndex = 0;
     }
 
-    else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        selectedIndex--;
-        if (selectedIndex < 0) selectedIndex = filteredServices.length - 1;
-        render();
+    render();
+  }
+
+  else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    selectedIndex--;
+
+    if (selectedIndex < 0) {
+      selectedIndex = filteredServices.length - 1;
     }
 
-    else if (e.key === "Enter") {
-        e.preventDefault();
+    render();
+  }
 
-        if (selectedIndex >= 0) {
-            addItem(filteredServices[selectedIndex]);
-        } else {
-            addItem(filteredServices[0]);
-        }
+  else if (e.key === "Enter") {
+    e.preventDefault();
 
-        clearSearch();
+    if (selectedIndex >= 0) {
+      addItem(filteredServices[selectedIndex]);
+    } else {
+      addItem(filteredServices[0]);
     }
+
+    clearSearch();
+  }
 });
 
-// ADD ITEM
-function addItem(service){
+// ================= ADD ITEM =================
 
-let exist = bill.find(i => i.name === service.name);
+function addItem(service) {
+  const exist = bill.find(i => i.name === service.name);
 
-if(exist){
-exist.qty++;
-}else{
-bill.push({...service, qty:1});
+  if (exist) {
+    exist.qty++;
+  } else {
+    bill.push({ ...service, qty: 1 });
+  }
+
+  updateBill();
 }
 
-updateBill();
+
+ // ================= UPDATE BILL =================
+
+function updateBill() {
+  billItems.innerHTML = "";
+
+  let totalAmount = 0;
+
+  bill.forEach((item, i) => {
+    const amount = item.price * item.qty;
+    totalAmount += amount;
+
+    const tr = document.createElement("tr");
+
+    // SERVICE NAME
+    const nameTd = document.createElement("td");
+    nameTd.textContent = marathiNames[item.name] || item.name;
+
+    // EDITABLE PRICE
+    const priceTd = document.createElement("td");
+    const priceInput = document.createElement("input");
+
+    priceInput.type = "number";
+    priceInput.className = "qty price";
+    priceInput.min = "0";
+    priceInput.step = "0.01";
+    priceInput.value = item.price;
+
+    priceInput.addEventListener("change", function () {
+      changePrice(i, this.value);
+    });
+
+    priceTd.appendChild(priceInput);
+
+    // EDITABLE QUANTITY
+    const qtyTd = document.createElement("td");
+    const qtyInput = document.createElement("input");
+
+    qtyInput.className = "qty";
+    qtyInput.type = "number";
+    qtyInput.min = "1";
+    qtyInput.step = "1";
+    qtyInput.value = item.qty;
+
+    qtyInput.addEventListener("change", function () {
+      changeQty(i, this.value);
+    });
+
+    qtyTd.appendChild(qtyInput);
+
+    // AMOUNT
+    const amountTd = document.createElement("td");
+    amountTd.textContent = `₹${amount}`;
+
+    // REMOVE BUTTON
+    const actionTd = document.createElement("td");
+    actionTd.className = "action-col";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "X";
+
+    removeButton.addEventListener("click", () => {
+      removeItem(i);
+    });
+
+    actionTd.appendChild(removeButton);
+
+    tr.appendChild(nameTd);
+    tr.appendChild(priceTd);
+    tr.appendChild(qtyTd);
+    tr.appendChild(amountTd);
+    tr.appendChild(actionTd);
+
+    billItems.appendChild(tr);
+  });
+
+  total.innerText = totalAmount;
 }
 
-// UPDATE BILL
-function updateBill(){
+// ================= PRICE VALIDATION =================
 
-billItems.innerHTML = "";
+function changePrice(i, val) {
+  const price = Number(val);
 
-let totalAmount = 0;
+  if (
+    val.trim() === "" ||
+    !Number.isFinite(price) ||
+    price < 0
+  ) {
+    alert("Please enter a valid price.");
+    updateBill();
+    return;
+  }
 
-bill.forEach((item, i) => {
-
-let amount = item.price * item.qty;
-totalAmount += amount;
-
-billItems.innerHTML += `
-<tr>
-<td>${marathiNames[item.name] || item.name}</td>
-<td>₹${item.price}</td>
-<td>
-<input class="qty" type="number" min="1"
-value="${item.qty}"
-onchange="changeQty(${i},this.value)">
-</td>
-<td>₹${amount}</td>
-<td>
-<button onclick="removeItem(${i})">X</button>
-</td>
-</tr>
-`;
-
-});
-
-total.innerText = totalAmount;
-
+  bill[i].price = price;
+  updateBill();
 }
 
-// QTY
-function changeQty(i,val){
-bill[i].qty = Number(val);
-updateBill();
+// ================= QUANTITY VALIDATION =================
+
+function changeQty(i, val) {
+  const quantity = Number(val);
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    alert("Please enter a valid quantity (minimum 1).");
+    updateBill();
+    return;
+  }
+
+  bill[i].qty = quantity;
+  updateBill();
 }
 
-// REMOVE
-function removeItem(i){
-bill.splice(i,1);
-updateBill();
+// ================= REMOVE ITEM =================
+
+function removeItem(i) {
+  bill.splice(i, 1);
+  updateBill();
 }
 
-// BILL NO UPDATE
+// ================= PRINT VALIDATION =================
+
+function handlePrint() {
+  const customerName =
+    document.getElementById("customerName").value.trim();
+
+  const mobile =
+    document.getElementById("mobileNumber").value.trim();
+
+  if (!customerName) {
+    alert("Please enter customer name.");
+    document.getElementById("customerName").focus();
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    alert("Please enter a valid 10-digit mobile number.");
+    document.getElementById("mobileNumber").focus();
+    return;
+  }
+
+  if (bill.length === 0) {
+    alert("Please add at least one service to the bill.");
+    input.focus();
+    return;
+  }
+
+  if (bill.some(item =>
+    !Number.isInteger(item.qty) ||
+    item.qty < 1 ||
+    !Number.isFinite(item.price)
+  )) {
+    alert("Please check the bill quantities.");
+    return;
+  }
+
+  window.print();
+}
+
+// ================= PRINT BUTTON =================
+
+// Replaces the existing inline onclick="window.print()".
+const printButton = document.querySelector(".buttons button");
+
+if (printButton) {
+  printButton.onclick = null;
+  printButton.addEventListener("click", handlePrint);
+}
+
+// ================= BILL NUMBER UPDATE =================
+
 window.onafterprint = () => {
-billNo++;
-localStorage.setItem("billNo",billNo);
-billNumber.innerText = billNo;
+  billNo++;
+
+  localStorage.setItem("billNo", billNo);
+  billNumber.innerText = billNo;
 };
 
-// MOBILE NUMBER VALIDATION
+// ================= MOBILE NUMBER VALIDATION =================
+
 const mobileInput = document.getElementById("mobileNumber");
 
 mobileInput.addEventListener("input", function () {
-    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+  this.value = this.value.replace(/\D/g, "").slice(0, 10);
 });
 
-// CUSTOMER NAME VALIDATION
+// ================= CUSTOMER NAME VALIDATION =================
+
 const customerNameInput = document.getElementById("customerName");
 
 customerNameInput.addEventListener("input", function () {
-    this.value = this.value.replace(/[^a-zA-Z ]/g, "");
+  // Supports Marathi, English and other Unicode letters.
+  this.value = this.value.replace(/[^\p{L}\p{M}\s.'’-]/gu, "");
 });
